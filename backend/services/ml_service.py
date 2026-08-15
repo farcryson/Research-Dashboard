@@ -7,7 +7,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, mean_squared_error, mean_absolute_error, r2_score
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
 
 
@@ -226,6 +226,8 @@ def train_random_forest_classifier(
 
     model.fit(X_train, y_train)
 
+    feature_importance = _get_feature_importance(model, "classifier")
+
     predictions = model.predict(X_test)
 
     matrix = confusion_matrix(y_test, predictions).tolist()
@@ -239,6 +241,7 @@ def train_random_forest_classifier(
         "model_name": "Random Forest Classifier",
         "metrics": metrics,
         "confusion_matrix": matrix,
+        "feature_importance": feature_importance,
         "train_size": len(X_train),
         "test_size": len(X_test)
     }
@@ -300,4 +303,78 @@ def train_linear_regression(
             "metrics": metrics,
             "train_size": len(X_train),
             "test_size": len(X_test)
+      }
+
+def train_random_forest_regressor(df: pd.DataFrame, target_column: str) -> dict:
+      """Train a Random Forest regression baseline"""
+
+      (X_train, X_test, y_train, y_test, numerical_columns, categorical_columns) = _prepare_regression_data(df, target_column)
+
+      numerical_pipeline = Pipeline(
+            steps=[
+                  ("imputer", SimpleImputer(strategy="median"))
+            ]
+      )
+
+      categorical_pipeline = Pipeline(
+            steps=[
+                  ("imputer", SimpleImputer(strategy="most_frequent")),
+                  ("encoder", OneHotEncoder(handle_unknown="ignore"))
+            ]
+      )
+
+      preprocessor = ColumnTransformer(
+            transformers=[
+                  ("num", numerical_pipeline, numerical_columns),
+                  ("cat", categorical_pipeline, categorical_columns)
+            ]
+      )
+
+      model = Pipeline(
+            steps=[
+                  ("preprocessor", preprocessor),
+                  (
+                        "regressor", 
+                        RandomForestRegressor(
+                              n_estimators=100,
+                              random_state=42
+                        )
+                   )
+            ]
+      )
+
+      model.fit(X_train, y_train)
+
+      feature_importance = _get_feature_importance(model, "regressor")
+
+      predictions = model.predict(X_test)
+
+      metrics = _get_regression_metrics(y_test, predictions)
+
+      return {
+            "model_name": "Random Forest Regressor",
+            "metrics": metrics,
+            "feature_importance": feature_importance,
+            "train_size": len(X_train),
+            "test_size": len(X_test)
+      }
+
+def _get_feature_importance(model: Pipeline, estimator_step: str) -> dict:
+      """Return feature importance mapped to transformed feature names"""
+
+      preprocessor = model.named_steps["preprocessor"]
+      estimator = model.named_steps[estimator_step]
+
+      feature_names = preprocessor.get_feature_names_out()
+      importances = estimator.feature_importances_
+
+      importance_pairs = sorted(
+            zip(feature_names, importances),
+            key=lambda item: item[1],
+            reverse=True
+      )
+
+      return {
+            feature: float(importances)
+            for feature, importances in importance_pairs
       }
