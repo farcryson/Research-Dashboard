@@ -6,11 +6,65 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+from sklearn.ensemble import RandomForestClassifier
 
 
 
 
+def _prepare_classification_data(
+        df: pd.DataFrame,
+        target_column: str
+):
+    if target_column not in df.columns:
+            raise ValueError(f"Target column '{target_column}' not found")
+    
+    X = df.drop(columns=[target_column])
+    y = df[target_column]
+
+    numerical_columns = X.select_dtypes(include="number").columns.to_list()
+    categoricaL_columns = X.select_dtypes(exclude="number").columns.to_list()
+
+    X_train, X_test, y_train, y_test = train_test_split(
+            X,
+            y,
+            test_size=0.2,
+            random_state=42,
+            stratify=y
+        )
+
+    return (
+        X_train,
+        X_test,
+        y_train,
+        y_test,
+        numerical_columns,
+        categoricaL_columns
+    )
+
+
+def _get_classification_metrics(y_test, predictions) -> dict:
+    return {
+        "accuracy": accuracy_score(y_test, predictions),
+        "precision": precision_score(
+            y_test,
+            predictions,
+            average="weighted",
+            zero_division=0
+        ),
+        "recall": recall_score(
+            y_test,
+            predictions,
+            average="weighted",
+            zero_division=0
+        ),
+        "f1": f1_score(
+            y_test,
+            predictions,
+            average="weighted",
+            zero_division=0
+            ) 
+    }
 
 def train_logistic_regression (
        df: pd.DataFrame,
@@ -18,15 +72,18 @@ def train_logistic_regression (
 ) -> dict:
     """Train a logistic regression baseline on a classification dataset"""
 
-    if target_column not in df.columns:
-        raise ValueError(f"Target column '{target_column}' not found")
-
-    X = df.drop(columns=[target_column])
-    y = df[target_column]
-
-    numerical_columns = X.select_dtypes(include="number").columns.to_list()
-    categoricaL_columns = X.select_dtypes(exclude="number").columns.to_list()
-
+    (
+        X_train,
+        X_test,
+        y_train,
+        y_test,
+        numerical_columns,
+        categoricaL_columns
+    ) = _prepare_classification_data(
+        df,
+        target_column
+    )
+    
     numerical_pipeline = Pipeline(
         steps = [
             ("imputer", SimpleImputer(strategy="median")),
@@ -55,37 +112,88 @@ def train_logistic_regression (
         ]
     )
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=0.2,
-        random_state=42,
-        stratify=y
+    model.fit(X_train, y_train)
+
+    predictions = model.predict(X_test)
+
+    matrix = confusion_matrix(y_test, predictions).tolist()
+
+    metrics = _get_classification_metrics(
+         y_test,
+         predictions
+    )
+
+    return {
+        "model_name": "Logistic Regression",
+        "metrics": metrics,
+        "confusion_matrix": matrix,
+        "train_size": len(X_train),
+        "test_size": len(X_test)
+    }
+
+def train_random_forest_classifier(
+        df: pd.DataFrame,
+        target_column: str
+) -> dict:
+    """Train a Random forest classification baseline """
+    (
+            X_train,
+            X_test,
+            y_train,
+            y_test,
+            numerical_columns,
+            categoricaL_columns
+        ) = _prepare_classification_data(
+            df,
+            target_column
+        )
+    
+
+    numerical_pipeline = Pipeline(
+        steps = [
+            ("imputer", SimpleImputer(strategy="median")),
+        ]
+    )
+
+    categoricaL_pipeline = Pipeline (
+        steps=[
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ]
+    )
+
+    preprocessor = ColumnTransformer(
+        transformers=[
+            ("num", numerical_pipeline, numerical_columns),
+            ("cat", categoricaL_pipeline, categoricaL_columns)
+        ]
+    )
+
+    model = Pipeline(
+        steps=[
+            ("preprocessor", preprocessor),
+            ("classifier", RandomForestClassifier(
+                n_estimators=100,
+                random_state=42
+            ))
+        ]
     )
 
     model.fit(X_train, y_train)
 
     predictions = model.predict(X_test)
 
-    metrics = {
-        "accuracy": accuracy_score(y_test, predictions),
-        "precision": precision_score(
-            y_test,
-            predictions,
-            average="weighted",
-            zero_division=0
-        ),
-        "f1": f1_score(
-            y_test,
-            predictions,
-            average="weighted",
-            zero_division=0
+    matrix = confusion_matrix(y_test, predictions).tolist()
+
+    metrics = _get_classification_metrics(
+             y_test,
+             predictions
         )
-    }
 
     return {
-        "model_name": "Logistic Regression",
+        "model_name": "Random Forest Classifier",
         "metrics": metrics,
+        "confusion_matrix": matrix,
         "train_size": len(X_train),
         "test_size": len(X_test)
     }
