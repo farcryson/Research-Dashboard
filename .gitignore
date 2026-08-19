@@ -1,4 +1,5 @@
 data
 myenv
 backend/services/__pycache__
+backend/__pycache__
 experiments.db
