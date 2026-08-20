@@ -158,4 +158,98 @@ if uploaded_file is not None:
                 width="stretch"
             )
 
-    
+st.divider()
+st.header("Run Experiment")
+
+if uploaded_file is not None:
+    if not target_column.strip():
+        st.info("Enter a target column above to run an experiment")
+    else:
+        task_type = st.selectbox(
+            "Task type",
+            ["classification", "regression"]
+        )
+        if task_type == "classification":
+            model_name = st.selectbox(
+                "Model",
+                ["logistic_regression", "random_forest"]
+            )
+        else:
+            model_name = st.selectbox(
+                "Model",
+                ["linear_regression", "random_forest"]
+            )
+        if st.button("Run Experiment"):
+            files = {
+                "file": (
+                    uploaded_file.name,
+                    uploaded_file.getvalue(),
+                    "text/csv"
+                )
+            }
+            form_data = {
+                "target_column": target_column.strip(),
+                "task_type": task_type,
+                "model_name": model_name
+            }
+
+            try:
+                with st.spinner("Training baseline model..."):
+                    response = requests.post(
+                        f"{API_URL}/experiments/run",
+                        files=files,
+                        data=form_data,
+                        timeout=60
+                    )
+            except requests.RequestException as exc:
+                st.error(f"Could not connect to backend: {exc}")
+                st.stop()
+
+            if response.status_code != 200:
+                st.error(
+                    response.json().get("detail", "Experiment failed")
+                )
+                st.stop()
+            experiment = response.json()
+            result = experiment["result"]
+            metrics = result["metrics"]
+
+            st.success(f"Experiment #{experiment['experiment_id']} completed")
+
+            st.subheader(result["model_name"])
+
+            metric_columns = st.columns(len(metrics))
+
+            for column, (name, value) in zip(metric_columns, metrics.items()):
+                column.metric(name.upper(), f"{value:.4f}")
+
+            st.write(
+                f"Training samples: {result['train_size']} | "
+                f"Test samples: {result['test_size']}"
+            )
+
+            if "confusion_matrix" in result:
+                st.subheader("Confusion Matrix")
+
+                st.dataframe(
+                    result["confusion_matrix"],
+                    width="stretch"
+                )
+
+            if "feature_importance" in result:
+                st.subheader("Feature Importance")
+
+                importance = result["feature_importance"]
+
+                st.bar_chart(importance)
+
+                st.dataframe(
+                    [
+                        {
+                            "feature": feature,
+                            "importance": score
+                        }
+                        for feature, score in importance.items()
+                    ],
+                    width="stretch"
+                )
