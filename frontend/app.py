@@ -92,5 +92,70 @@ if uploaded_file is not None:
                 }
                 for column, count in missing_values.item()
             ],
-            use_container_width=True
+            width="stretch"
         )
+
+    st.subheader("Summary Statistics")
+
+    summary_statistics = data.get("summary_statistics", {})
+
+    if summary_statistics:
+        st.dataframe(
+            summary_statistics,
+            width="stretch"
+        )
+    else:
+        st.info("No summary statistics available")
+
+    
+    st.subheader("Correlations")
+
+    correlations = data.get("get_correlations", {})
+
+    if correlations:
+        st.dataframe(
+            correlations,
+            width="stretch"
+        )
+    else:
+        st.info("No numerical correlations available")
+
+    target_analysis = data.get("target_analysis")
+
+    if target_analysis:
+        st.subheader("Target Analysis")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric(
+                "Unique values",
+                target_analysis["unique_values"]
+            )
+
+        with col2:
+            st.metric(
+                "Missing Target values",
+                target_analysis["missing_values"]
+            )
+
+        class_distribution = target_analysis.get("class_distribution")
+
+        if class_distribution:
+            st.write("Class Distribution")
+
+            st.bar_chart(class_distribution)
+
+            st.dataframe(
+                [
+                    {
+                        "class": label,
+                        "count": count,
+                        "percentage": target_analysis["class_percentages"].get(label)
+                    }
+                    for label, count, in class_distribution.items()
+                ],
+                width="stretch"
+            )
+
+    

@@ -59,7 +59,7 @@ async def dataset_eda(
 
     if target_column:
         try:
-            response["target-analysis"] = get_target_analysis(df, target_column=target_column)
+            response["target_analysis"] = get_target_analysis(df, target_column=target_column)
 
         except ValueError as exc:
             raise HTTPException(
