@@ -253,3 +253,44 @@ if uploaded_file is not None:
                     ],
                     width="stretch"
                 )
+
+st.divider()
+st.header("Experiment History")
+
+try:
+    history_response = requests.get(
+        f"{API_URL}/experiments",
+        timeout=30
+    )
+except requests.RequestException as exc:
+    st.error("Could not load experiment history: {exc}")
+
+else:
+    if history_response.status_code != 200:
+        st.error("Could not load experiment history")
+    else:
+        experiments = history_response.json().get(
+            "experiments",
+            [],
+        )
+        if not experiments:
+            st.info("No saved experiments yet")
+
+        else:
+            history_rows = []
+
+            for experiment in experiments:
+                row = {
+                    "id": experiment["id"],
+                    "dataset": experiment["dataset_name"],
+                    "target": experiment["target_column"],
+                    "task": experiment["task_type"],
+                    "model": experiment["model_name"],
+                    "created_at": experiment["created_at"]
+                }
+
+                for metric_name, metric_value in experiment["metrics"].items():
+                    row[metric_name] = round(metric_value, 4)
+
+                history_rows.append(row)
+            st.dataframe(history_rows, width="stretch")

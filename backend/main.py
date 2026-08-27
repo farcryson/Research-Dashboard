@@ -101,7 +101,7 @@ async def run_experiment(
         elif task_type == "regression":
             if model_name == "linear_regression":
                 result = train_linear_regression(df, target_column)
-            elif task_type == "random_forest":
+            elif model_name == "random_forest":
                 result = train_random_forest_regressor(df, target_column)
             else:
                 raise ValueError("Unsupported regression model")
