@@ -1,7 +1,12 @@
 import requests
 import streamlit as st
+import os
+import pandas as pd
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv(
+    "API_URL",
+    "http://127.0.0.1:8000"
+)
 
 st.set_page_config(
     page_title="Research Experimet Dashboard",
@@ -99,6 +104,15 @@ if uploaded_file is not None:
 
     summary_statistics = data.get("summary_statistics", {})
 
+    # summary_df = pd.DataFrame(summary_statistics)
+
+    # print(summary_df)
+    # print(summary_df.dtypes)
+
+    # for col in summary_df.columns:
+    #     print(f"\nColumn: {col}")
+    #     print(summary_df[col].apply(type).value_counts())
+    
     if summary_statistics:
         st.dataframe(
             summary_statistics,
