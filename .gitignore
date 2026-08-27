@@ -1,5 +1,9 @@
-data
-myenv
-backend/services/__pycache__
-backend/__pycache__
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
 experiments.db
+.DS_Store
+.streamlit/
+data

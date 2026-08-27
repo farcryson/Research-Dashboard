@@ -4,6 +4,8 @@ services:
     command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"
+    environment:
+      DB_PATH: /app/data_storage/experiments.db
     volumes:
       - experiment_data:/app/data_storage
   
