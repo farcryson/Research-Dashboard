@@ -6,4 +6,3 @@ venv/
 experiments.db
 .DS_Store
 .streamlit/
-data

@@ -95,7 +95,7 @@ if uploaded_file is not None:
                     "column": column,
                     "missing_value": count
                 }
-                for column, count in missing_values.item()
+                for column, count in missing_values.items()
             ],
             width="stretch"
         )
@@ -104,18 +104,23 @@ if uploaded_file is not None:
 
     summary_statistics = data.get("summary_statistics", {})
 
-    # summary_df = pd.DataFrame(summary_statistics)
+    summary_df = pd.DataFrame(summary_statistics)
+
+    summary_df = summary_df.astype(str)
 
     # print(summary_df)
     # print(summary_df.dtypes)
+    # some_df = summary_df.astype(str)
+    # print(some_df)
+    # print(some_df.dtypes)
 
-    # for col in summary_df.columns:
+    # for col in some_df.columns:
     #     print(f"\nColumn: {col}")
-    #     print(summary_df[col].apply(type).value_counts())
+    #     print(some_df[col].apply(type).value_counts())
     
-    if summary_statistics:
+    if not summary_df.empty:
         st.dataframe(
-            summary_statistics,
+            summary_df,
             width="stretch"
         )
     else:

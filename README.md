@@ -2,6 +2,8 @@
 
 A small Streamlit + FastAPI app for exploring CSV datasets, running simple machine learning experiments, and saving experiment results.
 
+[Demo](https://www.youtube.com/watch?v=HK6s6xqjkDE)
+
 ## Features
 
 * Upload CSV files
@@ -14,6 +16,20 @@ A small Streamlit + FastAPI app for exploring CSV datasets, running simple machi
 * Feature importance for Random Forest
 * Experiment history stored in SQLite
 * Docker Compose setup
+
+## Screenshots
+
+### Dataset Overview
+![Dataset Overview](docs/screenshots/dataset-overview.png)
+
+### EDA Details
+![EDA Details](docs/screenshots/eda-details.png)
+
+### Experiment Results
+![Experiment Results](docs/screenshots/experiment-results.png)
+
+### Experiment History
+![Experiment History](docs/screenshots/experiment-history.png)
 
 ## Tech Stack
 
