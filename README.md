@@ -2,7 +2,11 @@
 
 A small Streamlit + FastAPI app for exploring CSV datasets, running simple machine learning experiments, and saving experiment results.
 
-[Demo](https://www.youtube.com/watch?v=HK6s6xqjkDE)
+## Demo
+
+[![Research Experiment Dashboard Demo](docs/screenshots/experiment-history.png)](https://www.youtube.com/watch?v=HK6s6xqjkDE)
+
+_Click the preview to watch the 60-second demo._
 
 ## Features
 
